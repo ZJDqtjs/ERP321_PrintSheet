@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      min-width: 280px;
+      max-width: 100%;
+      height: 100%;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 13px;
+      color: #333;
+      background: #f5f7fa;
+      overflow-x: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 12px 16px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .header .subtitle {
+      font-size: 11px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+    .container {
+      padding: 12px 14px;
+    }
+    .section {
+      background: white;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .section-title .label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-title .label::before {
+      content: '';
+      width: 3px;
+      height: 12px;
+      background: #667eea;
+      border-radius: 2px;
+    }
+    .input-group {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .input-group input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-group input:focus {
+      border-color: #667eea;
+    }
+    .btn {
+      padding: 7px 12px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #5a6fd8;
+    }
+    .btn-secondary {
+      background: #e8eaed;
+      color: #555;
+    }
+    .btn-secondary:hover {
+      background: #dde0e4;
+    }
+    .btn-icon {
+      background: #e8eaed;
+      color: #555;
+      width: 34px;
+      padding: 7px 0;
+      font-size: 15px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-icon:hover {
+      background: #dde0e4;
+    }
+    .btn-icon.active {
+      background: #667eea;
+      color: white;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .code-list {
+      max-height: 50vh;
+      overflow-y: auto;
+      border: 1px solid #eee;
+      border-radius: 5px;
+      padding: 5px;
+      margin-top: 8px;
+    }
+    .code-list:empty::after {
+      content: '暂无商品，请点击"刷新统计"获取页面商品';
+      text-align: center;
+      color: #999;
+      display: block;
+      padding: 20px 8px;
+      font-size: 12px;
+    }
+    .mode-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: #f5f7fa;
+      border-radius: 6px;
+    }
+    .mode-selector label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: background 0.15s;
+    }
+    .mode-selector label:hover {
+      background: #e8eaed;
+    }
+    .mode-selector input[type="radio"] {
+      margin: 0;
+      accent-color: #667eea;
+    }
+    .mode-selector input[type="radio"]:checked + span {
+      color: #667eea;
+      font-weight: 600;
+    }
+    .wh-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .wh-bar select {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+    .wh-bar select:focus {
+      border-color: #667eea;
+    }
+    .wh-header {
+      display: flex;
+      align-items: center;
+      padding: 6px 8px;
+      margin-bottom: 4px;
+      background: #e8ecf5;
+      border-radius: 4px;
+      cursor: pointer;
+      gap: 6px;
+      user-select: none;
+    }
+    .wh-header:hover {
+      background: #dde3f0;
+    }
+    .wh-toggle {
+      font-size: 10px;
+      color: #667eea;
+      flex-shrink: 0;
+      width: 12px;
+    }
+    .wh-name {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #333;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .wh-count {
+      font-size: 10px;
+      color: #888;
+      background: white;
+      border-radius: 8px;
+      padding: 1px 6px;
+      flex-shrink: 0;
+    }
+    .wh-rename-btn,
+    .wh-delete-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+      padding: 2px 4px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .wh-rename-btn {
+      color: #667eea;
+    }
+    .wh-rename-btn:hover {
+      background: #667eea;
+      color: white;
+    }
+    .wh-delete-btn {
+      color: #ff4757;
+    }
+    .wh-delete-btn:hover {
+      background: #ff4757;
+      color: white;
+    }
+    .wh-empty {
+      padding: 4px 8px 4px 26px;
+      font-size: 11px;
+      color: #bbb;
+    }
+    .sku-count {
+      font-size: 10px;
+      font-weight: 600;
+      color: #333;
+      background: #d4edda;
+      border-radius: 8px;
+      padding: 1px 6px;
+      flex-shrink: 0;
+      min-width: 18px;
+      text-align: center;
+    }
+    .sku-count.zero {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .order-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .order-badge.ok {
+      background: #d4edda;
+      color: #155724;
+    }
+    .order-badge.no {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    .refresh-btn {
+      margin-left: auto;
+      padding: 3px 10px;
+      font-size: 11px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .refresh-btn:hover {
+      background: #5a6fd8;
+    }
+    .sort-btn {
+      padding: 3px 10px;
+      font-size: 11px;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-weight: 600;
+    }
+    .sort-btn:hover {
+      background: #1e7e34;
+    }
+    .code-item {
+      display: flex;
+      align-items: center;
+      padding: 6px 8px;
+      margin-bottom: 4px;
+      background: #f8f9fa;
+      border-radius: 4px;
+      transition: background 0.2s;
+      gap: 6px;
+    }
+    .code-item:hover {
+      background: #e9ecef;
+    }
+    .code-item .index {
+      width: 20px;
+      height: 20px;
+      background: #667eea;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+    .code-item.printed .index {
+      background: #2ed573;
+    }
+    .code-item.reprinted .index {
+      background: #1e8449;
+    }
+    .code-item .code {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .code-item .print-btn {
+      padding: 4px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 500;
+      color: white;
+      background: #ff4757;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .code-item .print-btn:hover:not(:disabled) {
+      background: #ff3742;
+    }
+    .code-item .print-btn.printing {
+      background: #ff6b35;
+      cursor: pointer;
+    }
+    .code-item .print-btn.printing:hover:not(:disabled) {
+      background: #e85a2b;
+    }
+    .code-item .print-btn.printed {
+      background: #2ed573;
+    }
+    .code-item .print-btn.printed:hover:not(:disabled) {
+      background: #26bc64;
+    }
+    .code-item .print-btn.reprinted {
+      background: #1e8449;
+    }
+    .code-item .print-btn.reprinted:hover:not(:disabled) {
+      background: #196f3d;
+    }
+    .code-item .print-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .code-item .remove-btn {
+      background: transparent;
+      border: none;
+      color: #999;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 0 2px;
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.15s;
+    }
+    .code-item .remove-btn:hover {
+      background: #ff4757;
+      color: white;
+    }
+    .code-item .ship-btn {
+      padding: 4px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 500;
+      color: white;
+      background: #3742fa;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .code-item .ship-btn:hover:not(:disabled) {
+      background: #2f37d9;
+    }
+    .code-item .ship-btn.shipping {
+      background: #ffa502;
+      cursor: progress;
+    }
+    .code-item .ship-btn.shipped {
+      background: #2ed573;
+    }
+    .code-item .ship-btn.shipped:hover:not(:disabled) {
+      background: #26bc64;
+    }
+    .code-item .ship-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .code-item.shipped .index {
+      background: #2ed573;
+    }
+    .actions-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .actions-row .btn {
+      flex: 1;
+      padding: 6px;
+      font-size: 11px;
+    }
+    .settings-panel {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #eee;
+    }
+    .settings-panel.open {
+      display: block;
+    }
+    .config-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .config-row:last-child {
+      margin-bottom: 0;
+    }
+    .config-row label {
+      font-size: 12px;
+      color: #666;
+    }
+    .config-row input {
+      width: 90px;
+      padding: 5px 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 12px;
+      text-align: left;
+    }
+    .config-row input[type="number"] {
+      text-align: center;
+    }
+    .status-bar {
+      text-align: center;
+      padding: 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .status-idle {
+      background: #e9ecef;
+      color: #666;
+    }
+    .status-running {
+      background: #fff3cd;
+      color: #856404;
+    }
+    .status-error {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    .status-success {
+      background: #d4edda;
+      color: #155724;
+    }
+    .progress-info {
+      font-size: 11px;
+      color: #888;
+      margin-top: 5px;
+      text-align: center;
+    }
+    .log-section {
+      max-height: 120px;
+      overflow-y: auto;
+      background: #1e1e1e;
+      color: #0f0;
+      border-radius: 5px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+    .log-section .log-line {
+      margin-bottom: 2px;
+      word-break: break-all;
+    }
+    .log-section .log-time {
+      color: #666;
+    }
+    .toolbar {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .toolbar .btn {
+      flex: 1;
+      padding: 7px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🚀 聚水潭自动化打印</h1>
+    <div class="subtitle">商品搜索 · 电子面单 · 打印</div>
+  </div>
+
+  <div class="container">
+    <div class="section">
+      <div class="section-title">
+        <span class="label">商品编码列表</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-icon" id="logBtn" title="今日打印统计">📊</button>
+          <button class="btn btn-icon" id="settingsBtn" title="设置">⚙</button>
+        </div>
+      </div>
+      <div class="wh-bar">
+        <select id="warehouseSelect" title="选择要添加商品的仓库"></select>
+        <button class="btn btn-icon" id="addWarehouseBtn" title="新建分仓">+</button>
+      </div>
+      <div class="stats-bar">
+        <span id="singleOrderBadge" class="order-badge no">✗ 未检测</span>
+        <button class="sort-btn" id="sortToggleBtn" title="切换排序方式">数量 ↓</button>
+        <button class="refresh-btn" id="refreshStatsBtn" title="刷新页面商品数量统计">刷新统计</button>
+      </div>
+      <div class="input-group">
+        <input type="text" id="codeInput" placeholder="输入商品编码，回车添加到当前分仓" />
+        <button class="btn btn-primary" id="addBtn">添加</button>
+      </div>
+      <div class="code-list" id="codeList"></div>
+      <div class="actions-row">
+        <button class="btn btn-secondary" id="importBtn">批量导入</button>
+        <button class="btn btn-secondary" id="clearBtn">清空列表</button>
+        <button class="btn btn-secondary" id="printAllBtn">全部打印</button>
+        <button class="btn btn-primary" id="nextBtn" title="切换上午/下午，清除所有已打印/已发货状态">NEXT</button>
+      </div>
+
+      <div class="settings-panel" id="settingsPanel">
+        <div class="config-row">
+          <label>打印模式</label>
+        </div>
+        <div class="mode-selector">
+          <label>
+            <input type="radio" name="printMode" id="modeAuto" value="auto" checked />
+            <span>自动统计</span>
+          </label>
+          <label>
+            <input type="radio" name="printMode" id="modeWarehouse" value="warehouse" />
+            <span>分仓管理</span>
+          </label>
+        </div>
+        <div class="config-row">
+          <label>操作间隔(秒)</label>
+          <input type="number" id="intervalTime" value="2" min="1" max="30" />
+        </div>
+        <div class="config-row">
+          <label>页面加载等待(秒)</label>
+          <input type="number" id="pageLoadTime" value="3" min="1" max="30" />
+        </div>
+        <div class="config-row">
+          <label>电子面单等待(秒)</label>
+          <input type="number" id="waybillTime" value="3" min="1" max="60" />
+        </div>
+        <div class="config-row">
+          <label>失败重试次数</label>
+          <input type="number" id="retryCount" value="2" min="0" max="5" />
+        </div>
+        <div class="config-row">
+          <label>打印机名称</label>
+          <input type="text" id="printerName" value="" placeholder="留空则手动选择" />
+        </div>
+        <div class="config-row">
+          <label>自动刷新时间</label>
+          <input type="time" id="autoResetTime" value="13:00" />
+        </div>
+        <div class="config-row">
+          <label>确定返回等待(秒)</label>
+          <input type="number" id="confirmReturnTime" value="2" min="0.5" max="10" step="0.5" />
+        </div>
+        <div class="config-row">
+          <label>搜索等待(秒)</label>
+          <input type="number" id="searchTime" value="2" min="0.5" max="10" step="0.5" />
+        </div>
+        <div class="config-row">
+          <label>输入等待(秒)</label>
+          <input type="number" id="inputTime" value="1" min="0.5" max="10" step="0.5" />
+        </div>
+      </div>
+
+      <div class="settings-panel" id="logPanel">
+        <div class="section-title">
+          <span class="label">今日打印统计</span>
+          <button class="btn btn-secondary" id="clearPrintLogBtn" style="padding:3px 8px;font-size:11px;">清空</button>
+        </div>
+        <div id="printLogContent" style="max-height:150px;overflow-y:auto;"></div>
+      </div>
+
+      <div class="status-bar status-idle" id="statusBar">就绪，请添加商品编码后打印</div>
+      <div class="progress-info" id="progressInfo"></div>
+    </div>
+
+    <div class="section" id="logSection" style="display:none;">
+      <div class="section-title">
+        <span class="label">执行日志</span>
+        <button class="btn btn-secondary" id="clearLogBtn" style="padding:3px 8px;font-size:11px;">清空</button>
+      </div>
+      <div class="log-section" id="logContent"></div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

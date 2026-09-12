@@ -13,7 +13,6 @@ let state = {
   mode: 'auto',  // 'auto' 自动统计模式 | 'warehouse' 分仓管理模式
   autoOrder: [],  // 自动模式下的商品发现顺序
   config: {
-<<<<<<< HEAD
     intervalTime: 0.5,
     pageLoadTime: 0.5,
     waybillTime: 3,
@@ -28,26 +27,14 @@ let state = {
   printLog: {},  // 当前会话的打印统计: { code: orderCount }
   _latestPrintCode: null,  // 最近一次打印（用于今日统计面板红色背景高亮）
   _prevPrintCode: null,    // 上一次打印（用于今日统计面板绿色背景高亮）
-=======
-    intervalTime: 1,
-    pageLoadTime: 1,
-    waybillTime: 2,
-    retryCount: 1,
-    printerName: 'AEQ918T2'
-  },
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   isPrinting: false,
   isShipping: false,
   currentCode: null,
   currentReprint: false,
   printQueue: [],
-<<<<<<< HEAD
   shipQueue: [],
   _printTimeoutId: null,   // popup 侧打印超时定时器 ID
   _shipTimeoutId: null     // popup 侧发货超时定时器 ID
-=======
-  shipQueue: []
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
 };
 
 // 生成唯一ID
@@ -93,7 +80,6 @@ const elements = {
   addWarehouseBtn: document.getElementById('addWarehouseBtn'),
   refreshStatsBtn: document.getElementById('refreshStatsBtn'),
   singleOrderBadge: document.getElementById('singleOrderBadge'),
-<<<<<<< HEAD
   sortToggleBtn: document.getElementById('sortToggleBtn'),
   nextBtn: document.getElementById('nextBtn'),
   autoResetTime: document.getElementById('autoResetTime'),
@@ -104,9 +90,6 @@ const elements = {
   logPanel: document.getElementById('logPanel'),
   printLogContent: document.getElementById('printLogContent'),
   clearPrintLogBtn: document.getElementById('clearPrintLogBtn')
-=======
-  sortToggleBtn: document.getElementById('sortToggleBtn')
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
 };
 
 // 兼容旧版存储格式：codes 可能是字符串数组或对象数组
@@ -175,13 +158,10 @@ function loadState() {
       state.currentCode = null;
       state.printQueue = [];
       state.shipQueue = [];
-<<<<<<< HEAD
       state.lastAutoResetDate = saved.lastAutoResetDate || null;
       state.printLog = saved.printLog || {};
       state._latestPrintCode = saved._latestPrintCode || null;
       state._prevPrintCode = saved._prevPrintCode || null;
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
       resolve();
     });
   });
@@ -200,16 +180,12 @@ function saveState() {
       autoOrder: state.autoOrder,
       config: state.config,
       isPrinting: state.isPrinting,
-<<<<<<< HEAD
       currentCode: state.currentCode,
       lastAutoResetDate: state.lastAutoResetDate,
       printLog: state.printLog,
       _latestPrintCode: state._latestPrintCode,
       _prevPrintCode: state._prevPrintCode
       // 注意：不保存 _printTimeoutId 和 _shipTimeoutId
-=======
-      currentCode: state.currentCode
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
     }
   });
 }
@@ -692,7 +668,6 @@ function clearCodes() {
   addLog('清空所有商品编码', 'warn');
 }
 
-<<<<<<< HEAD
 // 清除所有商品的已打印/已发货状态（保留商品编码和统计）
 function clearAllStatuses() {
   // 停止正在进行的任务
@@ -843,15 +818,6 @@ function updateConfig() {
   saveState();
   // 通知 background.js 更新闹钟时间
   chrome.runtime.sendMessage({ action: 'UPDATE_AUTO_RESET_ALARM' }).catch(() => {});
-=======
-function updateConfig() {
-  state.config.intervalTime = parseInt(elements.intervalTime.value) || 2;
-  state.config.pageLoadTime = parseInt(elements.pageLoadTime.value) || 3;
-  state.config.waybillTime = parseInt(elements.waybillTime.value) || 3;
-  state.config.retryCount = parseInt(elements.retryCount.value) || 2;
-  state.config.printerName = elements.printerName.value.trim();
-  saveState();
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
 }
 
 function setStatus(message, type = 'idle') {
@@ -961,7 +927,6 @@ function sendStopToContent() {
   getCurrentTab().then(tab => {
     if (!tab) return;
     const stopMessage = { action: 'STOP_AUTOMATION' };
-<<<<<<< HEAD
 
     // 先确保 content script 已注入所有 frame
     chrome.scripting.executeScript({
@@ -1014,15 +979,6 @@ function sendStopToContent() {
             doneOne();
           }
         });
-=======
-    chrome.webNavigation.getAllFrames({ tabId: tab.id }, (frames) => {
-      if (chrome.runtime.lastError || !frames) {
-        chrome.tabs.sendMessage(tab.id, stopMessage, () => {});
-        return;
-      }
-      frames.forEach(frame => {
-        chrome.tabs.sendMessage(tab.id, stopMessage, { frameId: frame.frameId }, () => {});
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
       });
     });
   });
@@ -1031,7 +987,6 @@ function sendStopToContent() {
 // 停止当前正在进行的打印
 function stopCurrentPrint() {
   if (!state.currentCode) return;
-<<<<<<< HEAD
   const code = state.currentCode;
   addLog(`停止打印: ${code}`, 'warn');
 
@@ -1127,12 +1082,6 @@ function startShipTimeout(code) {
     setStatus(`发货超时: ${code}`, 'error');
     if (wasCurrent) processShipQueue();
   }, timeoutMs);
-=======
-  addLog(`停止打印: ${state.currentCode}`, 'warn');
-  setStatus(`正在停止: ${state.currentCode}`, 'running');
-  sendStopToContent();
-  // content.js stopAutomation 会回传 PRINT_SINGLE_DONE(success:false)，由 handlePrintDone 处理状态
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
 }
 
 // 打印单个商品编码
@@ -1163,14 +1112,11 @@ async function printCode(code, isReprint) {
     isReprint = (prevStatus === 'printed' || prevStatus === 'reprinted');
   }
 
-<<<<<<< HEAD
   // 清理可能残留的用户停止标记（重新开始打印时）
   if (state._userStopped) {
     delete state._userStopped[code];
   }
 
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   state.isPrinting = true;
   state.currentCode = code;
   state.currentReprint = !!isReprint;
@@ -1181,19 +1127,15 @@ async function printCode(code, isReprint) {
   addLog(`${isReprint ? '重复' : ''}打印商品: ${code}`, 'info');
   updateProgress();
 
-<<<<<<< HEAD
   // 启动 popup 侧超时兜底
   startPrintTimeout(code);
 
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   const message = {
     action: 'PRINT_SINGLE',
     code: code,
     config: state.config
   };
 
-<<<<<<< HEAD
   let response;
   try {
     response = await sendToSkuFrame(tab.id, message);
@@ -1205,12 +1147,6 @@ async function printCode(code, isReprint) {
   if (!response || !response.success) {
     // 发送失败：清除超时，回滚状态
     clearPrintTimeout();
-=======
-  const response = await sendToSkuFrame(tab.id, message);
-
-  if (!response || !response.success) {
-    // 发送失败：若之前已打印成功，保持原状态，否则标记失败
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
     const prev = state.printStatus[code];
     if (prev === 'printing') {
       state.printStatus[code] = isReprint ? 'reprinted' : 'failed';
@@ -1221,11 +1157,7 @@ async function printCode(code, isReprint) {
     renderCodeList();
     saveState();
     setStatus(`打印失败: ${code}`, 'error');
-<<<<<<< HEAD
     addLog(`打印失败: ${code}${response?.reason ? ` (${response.reason})` : ''}`, 'error');
-=======
-    addLog(`打印失败: ${code}`, 'error');
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
     updateProgress();
     processQueue();
     return false;
@@ -1326,7 +1258,6 @@ function printAll() {
   processQueue();
 }
 
-<<<<<<< HEAD
 // 步骤3.6 读取到页面统计数量后立即更新 skuStats（不等打印完成）
 function handlePageCountUpdate(code, orderCount) {
   if (orderCount === null || orderCount === undefined || isNaN(orderCount)) {
@@ -1399,26 +1330,12 @@ function handlePrintDone(code, success, message, orderCount) {
   } else if (message === '用户已停止') {
     // 用户主动停止：此时乐观更新可能已将状态改为pending，不再做额外处理
     log(`[handlePrintDone] ${code} 已由乐观更新处理停止状态`, 'info');
-=======
-// content.js 完成单个商品打印后回调
-function handlePrintDone(code, success, message) {
-  const wasCurrent = state.currentCode === code;
-  const isReprint = wasCurrent ? state.currentReprint : false;
-
-  if (success) {
-    // 重复打印完成 → reprinted（深绿）；首次打印完成 → printed（绿）
-    state.printStatus[code] = isReprint ? 'reprinted' : 'printed';
-  } else if (message === '用户已停止') {
-    // 用户主动停止：重复打印回到已完成状态；首次打印回到待打印
-    state.printStatus[code] = isReprint ? 'reprinted' : 'pending';
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   } else {
     // 失败：若之前已打印成功，保持原完成状态，否则标记 failed
     const prev = state.printStatus[code];
     if (prev !== 'printed' && prev !== 'reprinted') {
       state.printStatus[code] = 'failed';
     }
-<<<<<<< HEAD
     // 即使打印失败，如果收到了 orderCount，也更新 skuStats（PAGE_COUNT_UPDATE 的补充）
     const hasOrderCount = (orderCount !== null && orderCount !== undefined && !isNaN(orderCount) && orderCount > 0);
     if (hasOrderCount) {
@@ -1428,8 +1345,6 @@ function handlePrintDone(code, success, message) {
         addLog(`📊 ${code} 页面统计更新（打印失败但数量已读取）: ${oldCount} → ${orderCount} 单`, 'info');
       }
     }
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   }
 
   if (wasCurrent) {
@@ -1437,13 +1352,10 @@ function handlePrintDone(code, success, message) {
     state.currentCode = null;
     state.currentReprint = false;
   }
-<<<<<<< HEAD
   // 如果日志面板打开中，实时刷新
   if (state.printLog && Object.keys(state.printLog).length > 0) {
     renderPrintLog();
   }
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   renderCodeList();
   saveState();
   if (success) {
@@ -1456,7 +1368,6 @@ function handlePrintDone(code, success, message) {
   updateProgress();
   // 继续处理队列
   if (wasCurrent) {
-<<<<<<< HEAD
     processQueue();
   }
 }
@@ -1497,18 +1408,6 @@ function applyUpdatedStats(newStats) {
   addLog(`页面已更新: ${count} 种商品`, 'info');
 }
 
-=======
-    const queueEmpty = state.printQueue.length === 0;
-    processQueue();
-    // 打印成功且队列已空（手动单打印 或 全部打印结束）时，自动刷新统计列表
-    if (success && queueEmpty) {
-      addLog('打印完成，自动刷新统计列表…', 'info');
-      refreshSkuStats();
-    }
-  }
-}
-
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
 // 发货单个商品编码
 async function shipCode(code) {
   if (state.isShipping) {
@@ -1538,19 +1437,15 @@ async function shipCode(code) {
   setStatus(`正在发货: ${code}`, 'running');
   addLog(`开始发货商品: ${code}`, 'info');
 
-<<<<<<< HEAD
   // 启动发货超时兜底
   startShipTimeout(code);
 
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   const message = {
     action: 'SHIP_SINGLE',
     code: code,
     config: state.config
   };
 
-<<<<<<< HEAD
   let response;
   try {
     response = await sendToSkuFrame(tab.id, message);
@@ -1561,22 +1456,13 @@ async function shipCode(code) {
 
   if (!response || !response.success) {
     clearShipTimeout();
-=======
-  const response = await sendToSkuFrame(tab.id, message);
-
-  if (!response || !response.success) {
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
     state.shipStatus[code] = 'failed';
     state.isShipping = false;
     state.currentCode = null;
     renderCodeList();
     saveState();
     setStatus(`发货失败: ${code}`, 'error');
-<<<<<<< HEAD
     addLog(`发货失败: ${code}${response?.reason ? ` (${response.reason})` : ''}`, 'error');
-=======
-    addLog(`发货失败: ${code}`, 'error');
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
     processShipQueue();
     return false;
   }
@@ -1606,7 +1492,6 @@ async function processShipQueue() {
 }
 
 // content.js 完成单个商品发货后回调
-<<<<<<< HEAD
 function handleShipDone(code, success, message, updatedStats) {
   const wasCurrent = state.currentCode === code;
 
@@ -1621,13 +1506,6 @@ function handleShipDone(code, success, message, updatedStats) {
     if (updatedStats && state.mode === 'auto') {
       applyUpdatedStats(updatedStats);
     }
-=======
-function handleShipDone(code, success, message) {
-  const wasCurrent = state.currentCode === code;
-
-  if (success) {
-    state.shipStatus[code] = 'shipped';
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   } else {
     const prev = state.shipStatus[code];
     if (prev !== 'shipped') {
@@ -1656,7 +1534,6 @@ function handleShipDone(code, success, message) {
 document.addEventListener('DOMContentLoaded', async () => {
   await loadState();
 
-<<<<<<< HEAD
   // 统一写入 helper：防止元素不存在时报错
   const setVal = (el, v) => {
     if (el && el.value !== undefined) el.value = (v ?? el.value ?? '');
@@ -1671,13 +1548,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   setVal(elements.confirmReturnTime, state.config.confirmReturnTime);
   setVal(elements.searchTime, state.config.searchTime);
   setVal(elements.inputTime, state.config.inputTime);
-=======
-  elements.intervalTime.value = state.config.intervalTime;
-  elements.pageLoadTime.value = state.config.pageLoadTime;
-  elements.waybillTime.value = state.config.waybillTime;
-  elements.retryCount.value = state.config.retryCount;
-  elements.printerName.value = state.config.printerName || '';
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
 
   renderWarehouseSelect();
   applyModeUI();
@@ -1685,24 +1555,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   updateSingleOrderBadge();
   updateSortBtn();
 
-<<<<<<< HEAD
   // 启动时检查是否需要自动刷新
   checkAutoReset();
 
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   // 自动模式下启动时自动刷新统计
   if (state.mode === 'auto') {
     addLog('自动模式：正在获取页面商品统计…', 'info');
     refreshSkuStats();
   }
 
-<<<<<<< HEAD
   // 定时检查自动刷新（每30秒）
   setInterval(checkAutoReset, 30000);
 
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   // 模式切换 radio
   document.querySelectorAll('input[name="printMode"]').forEach(radio => {
     radio.addEventListener('change', (e) => {
@@ -1856,12 +1720,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   elements.printAllBtn.addEventListener('click', printAll);
 
-<<<<<<< HEAD
   // NEXT 按钮：切换上午/下午
   elements.nextBtn.addEventListener('click', handleNext);
 
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   // 刷新统计按钮
   elements.refreshStatsBtn.addEventListener('click', refreshSkuStats);
 
@@ -1872,7 +1733,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   elements.settingsBtn.addEventListener('click', () => {
     const isOpen = elements.settingsPanel.classList.toggle('open');
     elements.settingsBtn.classList.toggle('active', isOpen);
-<<<<<<< HEAD
     // 关闭日志面板（互斥）
     if (isOpen) {
       elements.logPanel.classList.remove('open');
@@ -1903,10 +1763,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-=======
-  });
-
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   // 清空日志
   elements.clearLogBtn.addEventListener('click', () => {
     elements.logContent.innerHTML = '';
@@ -1914,29 +1770,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // 配置变更
-<<<<<<< HEAD
   [elements.intervalTime, elements.pageLoadTime, elements.waybillTime, elements.retryCount, elements.printerName, elements.autoResetTime, elements.confirmReturnTime, elements.searchTime, elements.inputTime].filter(Boolean).forEach(input => {
-=======
-  [elements.intervalTime, elements.pageLoadTime, elements.waybillTime, elements.retryCount, elements.printerName].forEach(input => {
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
     input.addEventListener('change', updateConfig);
   });
 
   // 接收 content.js 的消息
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.action === 'PRINT_SINGLE_DONE') {
-<<<<<<< HEAD
       handlePrintDone(message.code, message.success, message.message, message.orderCount);
     } else if (message.action === 'SHIP_SINGLE_DONE') {
       handleShipDone(message.code, message.success, message.message, message.updatedStats);
     } else if (message.action === 'PAGE_COUNT_UPDATE') {
       // 步骤3.6 读取到页面统计数量后立即更新，不等打印完成
       handlePageCountUpdate(message.code, message.orderCount);
-=======
-      handlePrintDone(message.code, message.success, message.message);
-    } else if (message.action === 'SHIP_SINGLE_DONE') {
-      handleShipDone(message.code, message.success, message.message);
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
     } else if (message.action === 'PRINT_PROGRESS') {
       addLog(message.message, message.type || 'info');
       if (message.code === state.currentCode) {
@@ -1947,13 +1793,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else if (message.action === 'LOG') {
       addLog(message.message, message.type || 'info');
     }
-<<<<<<< HEAD
     // 注意：返回 false（非异步响应），避免 content.js 的 sendMessage
     // 因通道未关闭而触发 "message channel closed before a response was received" 错误
     return false;
-=======
-    return true;
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   });
 
   setStatus(state.mode === 'auto' ? '就绪，自动统计模式' : '就绪，请添加商品编码后打印', 'idle');

@@ -1,5 +1,4 @@
 // 单例锁：防止重复注册消息监听器
-<<<<<<< HEAD
 // 外层 IIFE 包裹：避免 chrome.scripting 重复注入时顶层 const 重声明报错
 (function () {
   if (window.__JUSHUITAN_AUTOMATION_LISTENING__) {
@@ -19,34 +18,15 @@
   // 停止计数器：每次stop请求+1，用于检测旧流程是否已被新的停止请求中断
   let _stopCounter = 0;
   let _expectedStopCounter = 0;
-=======
-if (window.__JUSHUITAN_AUTOMATION_LISTENING__) {
-  // 已经注入过了，只发送日志确认
-  chrome.runtime.sendMessage({
-    action: 'LOG',
-    message: 'content.js 已注入，跳过重复加载',
-    type: 'info'
-  }).catch(() => {});
-}
-window.__JUSHUITAN_AUTOMATION_LISTENING__ = true;
-
-const JushuitanAutomation = (function () {
-  let isRunning = false;
-  let codes = [];
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   let config = {
     intervalTime: 1,
     pageLoadTime: 1,
     waybillTime: 3,  // 获取电子面单后的单独等待时间（秒）
     retryCount: 1,
-<<<<<<< HEAD
     printerName: 'AEQ918T2', // 打印机名称，用户可在popup中配置
     confirmReturnTime: 2,  // 点击"确定返回"后的等待时间
     searchTime: 2,  // 点击搜索后的等待时间
     inputTime: 1  // 输入商品编码/打印机名称后的等待时间
-=======
-    printerName: 'AEQ918T2' // 打印机名称，用户可在popup中配置
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   };
   let currentIndex = -1;
   // 单个商品打印上下文：{ code } | null
@@ -129,7 +109,6 @@ const JushuitanAutomation = (function () {
       '#T_Sends',
       'span#T_Sends',
       'span._jt_tool_bgimg_text[onclick*="Sends"]'
-<<<<<<< HEAD
     ],
     // 清空搜索按钮（减号/清除按钮）
     clearSearch: [
@@ -147,8 +126,6 @@ const JushuitanAutomation = (function () {
       'div[class*="pager"] span',
       'table + div span',
       '.page-info'
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
     ]
   };
 
@@ -193,13 +170,10 @@ const JushuitanAutomation = (function () {
       log('任务已停止，中断处理流程', 'warn');
       return true;
     }
-<<<<<<< HEAD
     if (_stopCounter !== _expectedStopCounter) {
       log('检测到新的停止请求，中断当前流程', 'warn');
       return true;
     }
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
     return false;
   }
 
@@ -223,7 +197,6 @@ const JushuitanAutomation = (function () {
     return el && el.element.value === '1';
   }
 
-<<<<<<< HEAD
   // 清除当前搜索条件并重新搜索，然后返回更新后的统计
   async function clearAndResearch() {
     if (checkStopped()) return null;
@@ -410,8 +383,6 @@ const JushuitanAutomation = (function () {
     return null;
   }
 
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   // 检查元素是否可见（更宽松的检查，避免误判）
   function isVisible(el) {
     if (!el) return false;
@@ -731,20 +702,13 @@ const JushuitanAutomation = (function () {
 
     const maxRetries = config.retryCount;
     let attempts = 0;
-<<<<<<< HEAD
     // orderCount 在 while 循环外声明，防止重试时丢失已读取的数量
     let orderCount = null;
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
 
     while (attempts <= maxRetries) {
       if (!isRunning) {
         log('任务已停止', 'warn');
-<<<<<<< HEAD
         return { success: false, orderCount: null };
-=======
-        return false;
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
       }
 
       try {
@@ -777,11 +741,7 @@ const JushuitanAutomation = (function () {
         }
 
         // ========== 步骤2: 查找#ids并输入（跨frame轮询等待） ==========
-<<<<<<< HEAD
         if (checkStopped()) return { success: false, orderCount: null };
-=======
-        if (checkStopped()) return false;
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
         log('[步骤2] 查找输入框并输入商品编码', 'info');
 
         const idsResult = await waitForElementAcrossFrames('#ids', 5000);
@@ -825,17 +785,10 @@ const JushuitanAutomation = (function () {
           log(`已输入商品编码: ${code}，值="${idsInput.value}"`, 'success');
         }
 
-<<<<<<< HEAD
         await sleep(config.inputTime);
 
         // ========== 步骤3: 点击"确定返回"（跨frame查找） ==========
         if (checkStopped()) return { success: false, orderCount: null };
-=======
-        await sleep(0.5);
-
-        // ========== 步骤3: 点击"确定返回"（跨frame查找） ==========
-        if (checkStopped()) return false;
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
         log('[步骤3] 查找并点击"确定返回"', 'info');
 
         let confirmBtn = null;
@@ -881,25 +834,16 @@ const JushuitanAutomation = (function () {
 
         clickElement(confirmBtn);
         log('已点击确定返回', 'success');
-<<<<<<< HEAD
         await sleep(config.confirmReturnTime);
         log(`等待页面加载 ${config.confirmReturnTime}秒`, 'info');
 
         // ========== 步骤3.5: 点击搜索按钮 ==========
         if (checkStopped()) return { success: false, orderCount: null };
-=======
-        await sleep(config.pageLoadTime);
-        log(`等待页面加载 ${config.pageLoadTime}秒`, 'info');
-
-        // ========== 步骤3.5: 点击搜索按钮 ==========
-        if (checkStopped()) return false;
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
         log('[步骤3.5] 点击搜索按钮', 'info');
         const searchBtn = findElementAcrossFrames('.btn_search');
         if (searchBtn) {
           clickElement(searchBtn.element);
           log('已点击搜索', 'success');
-<<<<<<< HEAD
           // 先等一个基础搜索时间，再额外延迟确保结果完全渲染
           const waitSearchBase = Math.max(config.searchTime, 1);
           await sleep(waitSearchBase);
@@ -908,15 +852,10 @@ const JushuitanAutomation = (function () {
           if (config.searchTime < 2) {
             await sleep(0.8);
           }
-=======
-          await sleep(config.pageLoadTime);
-          log(`等待搜索结果加载 ${config.pageLoadTime}秒`, 'info');
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
         } else {
           log('未找到搜索按钮，尝试继续', 'warn');
         }
 
-<<<<<<< HEAD
         // ========== 步骤3.6: 读取页面商品数量 ==========
         if (checkStopped()) return { success: false, orderCount: null };
         orderCount = null;  // 重置（不重新声明，使用外层变量）
@@ -978,10 +917,6 @@ const JushuitanAutomation = (function () {
 
         // ========== 步骤4: 勾选全选 ==========
         if (checkStopped()) return { success: false, orderCount: null };
-=======
-        // ========== 步骤4: 勾选全选 ==========
-        if (checkStopped()) return false;
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
         log('[步骤4] 勾选全选复选框', 'info');
 
         let selectAllCb;
@@ -1002,11 +937,7 @@ const JushuitanAutomation = (function () {
         }
 
         // ========== 步骤5: 点击"获取电子面单号" ==========
-<<<<<<< HEAD
         if (checkStopped()) return { success: false, orderCount: null };
-=======
-        if (checkStopped()) return false;
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
         log('[步骤5] 点击获取电子面单号', 'info');
 
         let getWaybillBtn;
@@ -1039,11 +970,7 @@ const JushuitanAutomation = (function () {
         await handleDialog();
 
         // ========== 步骤6: 点击"打印快递单" ==========
-<<<<<<< HEAD
         if (checkStopped()) return { success: false, orderCount: null };
-=======
-        if (checkStopped()) return false;
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
         log('[步骤6] 点击打印快递单', 'info');
 
         let printBtn;
@@ -1067,11 +994,7 @@ const JushuitanAutomation = (function () {
         await handleDialog();
 
         // ========== 步骤7: 选择打印机 ==========
-<<<<<<< HEAD
         if (checkStopped()) return { success: false, orderCount: null };
-=======
-        if (checkStopped()) return false;
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
         log('[步骤7] 选择打印机', 'info');
         await sleep(0.5);
 
@@ -1103,11 +1026,7 @@ const JushuitanAutomation = (function () {
           // 注意：该input有onfocus="this.blur()"，可能需要点击下拉选项而非直接输入
           // 这里先点击一下触发下拉列表
           clickElement(printerInput);
-<<<<<<< HEAD
           await sleep(config.inputTime);
-=======
-          await sleep(0.5);
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
 
           // 如果配置了打印机名称，尝试在下拉列表中匹配
           if (config.printerName) {
@@ -1127,21 +1046,13 @@ const JushuitanAutomation = (function () {
             }
           }
 
-<<<<<<< HEAD
           await sleep(config.inputTime);
-=======
-          await sleep(0.5);
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
         } else {
           log('未找到打印机选择框，可能不需要选择打印机', 'warn');
         }
 
         // ========== 步骤8: 点击"继续打印" ==========
-<<<<<<< HEAD
         if (checkStopped()) return { success: false, orderCount: null };
-=======
-        if (checkStopped()) return false;
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
         log('[步骤8] 点击继续打印', 'info');
 
         const continueResult = await waitForElementAcrossFrames('div.prt_btn', 5000);
@@ -1157,11 +1068,7 @@ const JushuitanAutomation = (function () {
 
         log(`✅ 商品编码 ${code} 处理完成`, 'success');
         sendProgress(index, `完成: ${code}`, 'success');
-<<<<<<< HEAD
         return { success: true, orderCount: orderCount };
-=======
-        return true;
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
 
       } catch (error) {
         attempts++;
@@ -1176,23 +1083,15 @@ const JushuitanAutomation = (function () {
 
         if (attempts > maxRetries) {
           sendProgress(index, `失败: ${code} - ${error.message}`, 'error');
-<<<<<<< HEAD
           // 保留已读取的 orderCount（可能在步骤3.6已成功读取，后续步骤失败不应丢失）
           return { success: false, orderCount: orderCount };
-=======
-          return false;
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
         }
 
         await sleep(2);
       }
     }
 
-<<<<<<< HEAD
     return { success: false, orderCount: orderCount };
-=======
-    return false;
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   }
 
   // 主循环
@@ -1200,10 +1099,7 @@ const JushuitanAutomation = (function () {
     if (isRunning) return;
 
     isRunning = true;
-<<<<<<< HEAD
     _expectedStopCounter = _stopCounter;
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
     currentIndex = -1;
 
     log(`🚀 开始自动化任务，共 ${codes.length} 个商品编码`, 'info');
@@ -1218,12 +1114,8 @@ const JushuitanAutomation = (function () {
       }
 
       currentIndex = i;
-<<<<<<< HEAD
       const result = await processSingleCode(codes[i], i);
       const success = result && result.success;
-=======
-      const success = await processSingleCode(codes[i], i);
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
 
       if (success) {
         completedCount++;
@@ -1254,11 +1146,8 @@ const JushuitanAutomation = (function () {
       return;
     }
     isRunning = false;
-<<<<<<< HEAD
     // 递增停止计数器：让所有正在运行的checkStopped都能检测到停止
     _stopCounter++;
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
     // 如果正在单个打印/发货，发送完成回调通知 popup
     if (singlePrintContext) {
       const stoppedCode = singlePrintContext.code;
@@ -1297,7 +1186,6 @@ const JushuitanAutomation = (function () {
     }
 
     isRunning = true;
-<<<<<<< HEAD
     // 记录当前停止计数器快照，用于检测中途是否被新的停止请求打断
     _expectedStopCounter = _stopCounter;
     singlePrintContext = { code, mode: 'print' };
@@ -1306,16 +1194,11 @@ const JushuitanAutomation = (function () {
     config.confirmReturnTime = config.confirmReturnTime ?? 2;
     config.searchTime = config.searchTime ?? 2;
     config.inputTime = config.inputTime ?? 1;
-=======
-    singlePrintContext = { code, mode: 'print' };
-    config = { ...config, ...(messageConfig || {}) };
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
 
     log(`📥 接收打印指令: ${code}`, 'info');
     currentIndex = 0;
 
     let success = false;
-<<<<<<< HEAD
     let orderCount = null;
     let stopMsg = null;
     let resultMsg = '打印失败';
@@ -1378,42 +1261,12 @@ const JushuitanAutomation = (function () {
       }
     }
     return success;
-=======
-    let stopped = false;
-    try {
-      success = await processSingleCode(code, 0);
-    } catch (error) {
-      log(`打印异常: ${error.message}`, 'error');
-      success = false;
-    }
-
-    // 若 stopAutomation 已介入（singlePrintContext 被清空），说明已发送 PRINT_SINGLE_DONE(已停止)，
-    // 此处不再重复发送，避免覆盖停止状态
-    if (!singlePrintContext) {
-      stopped = true;
-      log(`单个打印已被用户停止: ${code}`, 'warn');
-    } else {
-      isRunning = false;
-      singlePrintContext = null;
-      chrome.runtime.sendMessage({
-        action: 'PRINT_SINGLE_DONE',
-        code: code,
-        success: success,
-        message: success ? '打印完成' : '打印失败'
-      }).catch(() => {});
-      log(`${success ? '✅' : '❌'} 单个打印结束: ${code}`, success ? 'success' : 'error');
-    }
-    return stopped ? false : success;
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
   }
 
   // 发货：点击 #T_Sends 直接发货按钮
   async function shipSingle(code) {
     isRunning = true;
-<<<<<<< HEAD
     _expectedStopCounter = _stopCounter;
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
     singlePrintContext = { code, mode: 'ship' };
     log(`📥 接收发货指令: ${code}`, 'info');
 
@@ -1441,7 +1294,6 @@ const JushuitanAutomation = (function () {
       return false;
     }
 
-<<<<<<< HEAD
     // 注意：不在此处设置 isRunning = false，因为 clearAndResearch 需要 isRunning 为 true 才能执行
     singlePrintContext = null;
 
@@ -1454,20 +1306,12 @@ const JushuitanAutomation = (function () {
     // clearAndResearch 完成后才真正停止运行
     isRunning = false;
 
-=======
-    isRunning = false;
-    singlePrintContext = null;
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
     chrome.runtime.sendMessage({
       action: 'SHIP_SINGLE_DONE',
       code: code,
       success: success,
-<<<<<<< HEAD
       message: success ? '发货完成' : '发货失败',
       updatedStats: updatedStats
-=======
-      message: success ? '发货完成' : '发货失败'
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
     }).catch(() => {});
     log(`${success ? '✅' : '❌'} 单个发货结束: ${code}`, success ? 'success' : 'error');
     return success;
@@ -1582,7 +1426,4 @@ const JushuitanAutomation = (function () {
     destroy: destroy
   };
 })();
-<<<<<<< HEAD
 })(); // 外层 IIFE 结束
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1

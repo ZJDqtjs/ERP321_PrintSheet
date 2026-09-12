@@ -3,19 +3,15 @@ chrome.runtime.onInstalled.addListener(() => {
   chrome.sidePanel
     .setPanelBehavior({ openPanelOnActionClick: true })
     .catch((error) => console.error('侧边栏配置失败:', error));
-<<<<<<< HEAD
 
   // 初始化自动刷新闹钟
   setupAutoResetAlarm();
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1
 });
 
 // 兜底：确保行为已设置（service worker 重启后 onInstalled 不会再触发）
 chrome.sidePanel
   .setPanelBehavior({ openPanelOnActionClick: true })
   .catch((error) => console.error('侧边栏配置失败:', error));
-<<<<<<< HEAD
 
 // 每天固定时间自动刷新状态的闹钟
 const ALARM_NAME = 'autoResetDaily';
@@ -95,5 +91,3 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     sendResponse({ success: true });
   }
 });
-=======
->>>>>>> 0605926d57f410445643303d1bb86634455dcab1

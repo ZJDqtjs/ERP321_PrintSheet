@@ -1285,7 +1285,7 @@ function handlePrintDone(code, success, message, orderCount) {
       delete state._userStopped[code];
     } else {
       // 用户已停止，保持当前状态，不覆盖
-      log(`[handlePrintDone] 跳过 ${code}：用户已主动停止，保持当前状态`, 'info');
+      addLog(`[handlePrintDone] 跳过 ${code}：用户已主动停止，保持当前状态`, 'info');
       return;
     }
   }
@@ -1329,7 +1329,7 @@ function handlePrintDone(code, success, message, orderCount) {
     state._latestPrintCode = code;
   } else if (message === '用户已停止') {
     // 用户主动停止：此时乐观更新可能已将状态改为pending，不再做额外处理
-    log(`[handlePrintDone] ${code} 已由乐观更新处理停止状态`, 'info');
+    addLog(`[handlePrintDone] ${code} 已由乐观更新处理停止状态`, 'info');
   } else {
     // 失败：若之前已打印成功，保持原完成状态，否则标记 failed
     const prev = state.printStatus[code];

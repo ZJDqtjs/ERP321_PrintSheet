@@ -942,7 +942,10 @@
 
         let getWaybillBtn;
         try {
-          getWaybillBtn = await waitForElement(SELECTORS.getEWaybill, 5, 'visible');
+          // 用跨frame查找：切换页面/iframe重建后 #SetElids 可能位于其他frame，仅当前frame会找不到
+          const btnResult = await waitForElementAcrossFrames('#SetElids', 5000);
+          getWaybillBtn = btnResult ? btnResult.element : null;
+          if (!getWaybillBtn) throw new Error('not found');
         } catch (e) {
           log('未找到"获取电子面单号"按钮', 'warn');
           attempts++;

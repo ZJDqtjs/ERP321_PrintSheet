@@ -909,7 +909,7 @@ function sendToSkuFrame(tabId, message) {
                 doneOne();
                 return;
               }
-              if (response && response.hasSkuPicker) {
+              if (response && response.onDingDanJianHuoPage) {
                 targetFrameId = frame.frameId;
               }
               doneOne();
@@ -970,7 +970,7 @@ function sendStopToContent() {
         frames.forEach(frame => {
           try {
             chrome.tabs.sendMessage(tab.id, { action: 'PING' }, { frameId: frame.frameId }, (response) => {
-              if (response && response.hasSkuPicker) {
+              if (response && response.onDingDanJianHuoPage) {
                 targetFrameId = frame.frameId;
               }
               doneOne();

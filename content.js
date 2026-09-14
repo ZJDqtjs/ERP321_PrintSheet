@@ -1317,92 +1317,101 @@
     return success;
   }
 
-  function messageHandler(message, sender, sendResponse) {
-    if (message.action === 'START_AUTOMATION') {
-      // 检查当前frame是否包含入口元素#sku_id（只有主操作页面才启动）
-      const hasSkuPicker = document.querySelector('#sku_id');
-      if (!hasSkuPicker) {
-        // 只有包含#sku_id的frame才启动自动化，其他frame忽略
-        sendResponse({ success: false, reason: 'no_sku_picker' });
-        return true;
-      }
-
-      // 防止重复启动
-      if (isRunning) {
-        sendResponse({ success: false, reason: 'already_running' });
-        return true;
-      }
-
-      codes = message.codes || [];
-      config = { ...config, ...(message.config || {}) };
-
-      log('📥 接收到启动指令', 'info');
-      log(`商品编码数量: ${codes.length}`, 'info');
-      log(`配置: 间隔${config.intervalTime}s, 加载${config.pageLoadTime}s, 重试${config.retryCount}s`, 'info');
-
-      runAutomation();
-      sendResponse({ success: true });
-    } else if (message.action === 'PRINT_SINGLE') {
-      // 打印单个商品编码
-      const hasSkuPicker = document.querySelector('#sku_id');
-      if (!hasSkuPicker) {
-        sendResponse({ success: false, reason: 'no_sku_picker' });
-        return true;
-      }
-
-      if (isRunning) {
-        sendResponse({ success: false, reason: 'already_running' });
-        return true;
-      }
-
-      const code = message.code;
-      const messageConfig = message.config;
-      printSingle(code, messageConfig);
-      sendResponse({ success: true });
-    } else if (message.action === 'SHIP_SINGLE') {
-      // 发货单个商品编码（点击 #T_Sends 直接发货按钮）
-      const hasSkuPicker = document.querySelector('#sku_id');
-      if (!hasSkuPicker) {
-        sendResponse({ success: false, reason: 'no_sku_picker' });
-        return true;
-      }
-
-      if (isRunning) {
-        sendResponse({ success: false, reason: 'already_running' });
-        return true;
-      }
-
-      const code = message.code;
-      shipSingle(code);
-      sendResponse({ success: true });
-    } else if (message.action === 'STOP_AUTOMATION') {
-      stopAutomation();
-      sendResponse({ success: true });
-    } else if (message.action === 'PING') {
-      // 心跳检测
-      sendResponse({ ok: true, isRunning: isRunning, hasSkuPicker: !!document.querySelector('#sku_id') });
-    } else if (message.action === 'GET_SKU_STATS') {
-      // 统计页面上所有商品SKU的数量
-      const hasSkuPicker = document.querySelector('#sku_id');
-      if (!hasSkuPicker) {
-        sendResponse({ success: false, reason: 'no_sku_picker' });
-        return true;
-      }
-      const stats = collectSkuStats();
-      sendResponse({ success: true, stats: stats });
-    } else if (message.action === 'CHECK_SINGLE_ORDER') {
-      // 检查是否处于"一单一货"模式
-      const hasSkuPicker = document.querySelector('#sku_id');
-      if (!hasSkuPicker) {
-        sendResponse({ success: false, reason: 'no_sku_picker' });
-        return true;
-      }
-      const skuCountEl = findElementAcrossFrames('#sku_count');
-      const value = skuCountEl ? skuCountEl.element.value : '';
-      sendResponse({ success: true, isSingleOrder: value === '1', value: value });
+  // 判断当前是否处于"打单拣货"激活标签页下
+    // 只有当 <div role="tab" aria-selected="true">打单拣货</div> 处于激活状态时才允许操作，
+    // 避免切换到其他页面时把打单信息加载/污染到错误的地方。
+    // 注意：antd 的 tab id（如 rc-tabs-0-tab-153）数字是动态的，不能依赖，故用 role + aria-selected + 文本判定。
+    // 关键：tab 元素位于顶层frame，而 #sku_id 位于内层iframe，二者不在同一document，
+    //       所以必须用 findElementAcrossFrames 跨frame查找激活tab，不能只查当前frame。
+    function isOnDingDanJianHuoPage() {
+      // 当前frame必须有打单拣货页面的入口元素（用于定位真正可操作的frame）
+      if (!document.querySelector('#sku_id')) return false;
+      // 跨frame查找当前激活的tab，必须是"打单拣货"
+      const activeTabResult = findElementAcrossFrames('[role="tab"][aria-selected="true"]');
+      if (!activeTabResult) return false;
+      return activeTabResult.element.textContent.replace(/\s+/g, '').includes('打单拣货');
     }
-    return true;
-  }
+
+    function messageHandler(message, sender, sendResponse) {
+      if (message.action === 'START_AUTOMATION') {
+        // 仅在"打单拣货"激活标签页下才启动自动化，其他页面/tab忽略
+        if (!isOnDingDanJianHuoPage()) {
+          sendResponse({ success: false, reason: 'no_sku_picker' });
+          return true;
+        }
+
+        // 防止重复启动
+        if (isRunning) {
+          sendResponse({ success: false, reason: 'already_running' });
+          return true;
+        }
+
+        codes = message.codes || [];
+        config = { ...config, ...(message.config || {}) };
+
+        log('📥 接收到启动指令', 'info');
+        log(`商品编码数量: ${codes.length}`, 'info');
+        log(`配置: 间隔${config.intervalTime}s, 加载${config.pageLoadTime}s, 重试${config.retryCount}s`, 'info');
+
+        runAutomation();
+        sendResponse({ success: true });
+      } else if (message.action === 'PRINT_SINGLE') {
+        // 打印单个商品编码
+        if (!isOnDingDanJianHuoPage()) {
+          sendResponse({ success: false, reason: 'no_sku_picker' });
+          return true;
+        }
+
+        if (isRunning) {
+          sendResponse({ success: false, reason: 'already_running' });
+          return true;
+        }
+
+        const code = message.code;
+        const messageConfig = message.config;
+        printSingle(code, messageConfig);
+        sendResponse({ success: true });
+      } else if (message.action === 'SHIP_SINGLE') {
+        // 发货单个商品编码（点击 #T_Sends 直接发货按钮）
+        if (!isOnDingDanJianHuoPage()) {
+          sendResponse({ success: false, reason: 'no_sku_picker' });
+          return true;
+        }
+
+        if (isRunning) {
+          sendResponse({ success: false, reason: 'already_running' });
+          return true;
+        }
+
+        const code = message.code;
+        shipSingle(code);
+        sendResponse({ success: true });
+      } else if (message.action === 'STOP_AUTOMATION') {
+        stopAutomation();
+        sendResponse({ success: true });
+      } else if (message.action === 'PING') {
+        // 心跳检测
+        sendResponse({ ok: true, isRunning: isRunning, onDingDanJianHuoPage: isOnDingDanJianHuoPage() });
+      } else if (message.action === 'GET_SKU_STATS') {
+        // 统计页面上所有商品SKU的数量
+        if (!isOnDingDanJianHuoPage()) {
+          sendResponse({ success: false, reason: 'no_sku_picker' });
+          return true;
+        }
+        const stats = collectSkuStats();
+        sendResponse({ success: true, stats: stats });
+      } else if (message.action === 'CHECK_SINGLE_ORDER') {
+        // 检查是否处于"一单一货"模式
+        if (!isOnDingDanJianHuoPage()) {
+          sendResponse({ success: false, reason: 'no_sku_picker' });
+          return true;
+        }
+        const skuCountEl = findElementAcrossFrames('#sku_count');
+        const value = skuCountEl ? skuCountEl.element.value : '';
+        sendResponse({ success: true, isSingleOrder: value === '1', value: value });
+      }
+      return true;
+    }
 
   chrome.runtime.onMessage.addListener(messageHandler);
 

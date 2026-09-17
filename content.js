@@ -238,9 +238,9 @@
     // 点击搜索按钮重新搜索
     if (checkStopped()) return null;
     log('[清除] 查找搜索按钮', 'info');
-    const searchBtn = findElementAcrossFrames('.btn_search');
-    if (searchBtn) {
-      clickElement(searchBtn.element);
+    const searchBtnResult = await waitForElementAcrossFrames('.btn_search', 5000);
+    if (searchBtnResult) {
+      clickElement(searchBtnResult.element);
       log('已点击搜索', 'success');
     } else {
       log('未找到搜索按钮 .btn_search', 'warn');
@@ -840,9 +840,9 @@
         // ========== 步骤3.5: 点击搜索按钮 ==========
         if (checkStopped()) return { success: false, orderCount: null };
         log('[步骤3.5] 点击搜索按钮', 'info');
-        const searchBtn = findElementAcrossFrames('.btn_search');
-        if (searchBtn) {
-          clickElement(searchBtn.element);
+        const searchBtnResult = await waitForElementAcrossFrames('.btn_search', 5000);
+        if (searchBtnResult) {
+          clickElement(searchBtnResult.element);
           log('已点击搜索', 'success');
           // 先等一个基础搜索时间，再额外延迟确保结果完全渲染
           const waitSearchBase = Math.max(config.searchTime, 1);
@@ -921,7 +921,10 @@
 
         let selectAllCb;
         try {
-          selectAllCb = await waitForElement(SELECTORS.selectAllCheckbox, 5, 'visible');
+          // 用跨frame查找：切换页面/iframe重建后全选框可能位于其他frame
+          const cbResult = await waitForElementAcrossFrames('#_jt_h_checked', 5000);
+          selectAllCb = cbResult ? cbResult.element : null;
+          if (!selectAllCb) throw new Error('not found');
         } catch (e) {
           log('未找到全选复选框，尝试继续', 'warn');
         }
@@ -978,7 +981,9 @@
 
         let printBtn;
         try {
-          printBtn = await waitForElement(SELECTORS.printExpress, 5, 'visible');
+          const printBtnResult = await waitForElementAcrossFrames('.ding_db_txt.ding_db_pic, span.ding_db_txt, span[style*="print.png"], .ding_db_txt', 5000);
+          printBtn = printBtnResult ? printBtnResult.element : null;
+          if (!printBtn) throw new Error('not found');
         } catch (e) {
           log('未找到"打印快递单"按钮', 'warn');
           attempts++;

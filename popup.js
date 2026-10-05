@@ -1531,7 +1531,84 @@ function handleShipDone(code, success, message, updatedStats) {
   }
 }
 
+// ============ 侧边栏生命周期 ============
+// 侧边栏打开时才注入 content.js 并开始监听；关闭侧边栏时由 background 统一退出。
+let _sidePanelPort = null;
+let _sidePanelHeartbeatId = null;
+let _sidePanelClosing = false;
+
+// 与 background 建立长连接：侧边栏关闭时连接断开，background 会广播 SHUTDOWN 清理注入
+function connectSidePanelPort() {
+  if (_sidePanelPort) return;
+  try {
+    _sidePanelPort = chrome.runtime.connect({ name: 'sidepanel' });
+  } catch (err) {
+    _sidePanelPort = null;
+    return;
+  }
+
+  _sidePanelPort.onDisconnect.addListener(() => {
+    _sidePanelPort = null;
+    // 面板仍存活时自动重连（如 service worker 被回收导致的断开），避免被误判为"侧边栏已关闭"。
+    // 面板真正关闭时页面会被销毁，此定时器不会执行，也就不会重连。
+    setTimeout(() => {
+      if (_sidePanelClosing || _sidePanelPort) return;
+      connectSidePanelPort();
+      activateInjection();
+    }, 300);
+  });
+
+  // 心跳：定期通过长连接发消息，避免 background service worker 因空闲被回收，
+  // 从而保证关闭侧边栏时 onDisconnect 能被可靠触发（Chrome 116+ 空闲端口不再保活）。
+  if (_sidePanelHeartbeatId) clearInterval(_sidePanelHeartbeatId);
+  _sidePanelHeartbeatId = setInterval(() => {
+    try {
+      if (_sidePanelPort) _sidePanelPort.postMessage({ action: 'PANEL_HEARTBEAT' });
+    } catch (err) { /* 连接已断开，忽略 */ }
+  }, 20000);
+}
+
+// 面板卸载时主动断开，确保 background 立即收到通知（只注册一次）
+function registerSidePanelUnload() {
+  window.addEventListener('pagehide', () => {
+    _sidePanelClosing = true;
+    try {
+      if (_sidePanelHeartbeatId) clearInterval(_sidePanelHeartbeatId);
+      if (_sidePanelPort) _sidePanelPort.disconnect();
+    } catch (err) { /* 忽略 */ }
+  });
+}
+
+// 判断是否为聚水潭页面
+function isErpUrl(url) {
+  return !!url && (url.includes('erp321.com') || url.includes('jushuitan.com') || url.includes('jushuitan.cn'));
+}
+
+// 打开侧边栏后，向当前标签页（含所有 iframe）注入 content.js，开始监听
+let _injectionReadyLogged = false;
+async function activateInjection() {
+  const tab = await getCurrentTab();
+  if (!tab || tab.id === undefined || !isErpUrl(tab.url)) {
+    return;
+  }
+  chrome.scripting.executeScript({
+    target: { tabId: tab.id, allFrames: true },
+    files: ['content.js']
+  }, () => {
+    if (chrome.runtime.lastError) {
+      addLog(`注入提示: ${chrome.runtime.lastError.message}`, 'warn');
+    } else if (!_injectionReadyLogged) {
+      _injectionReadyLogged = true;
+      addLog('侧边栏已打开，已注入并开始监听页面', 'success');
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+  // 尽早建立长连接，确保关闭侧边栏时能通知 background 退出插件
+  connectSidePanelPort();
+  registerSidePanelUnload();
+
   await loadState();
 
   // 统一写入 helper：防止元素不存在时报错
@@ -1557,6 +1634,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 启动时检查是否需要自动刷新
   checkAutoReset();
+
+  // 打开侧边栏后，向当前标签页注入 content.js 并开始监听
+  activateInjection();
+
+  // 面板重新可见时（如切换标签页后返回），恢复连接并确保注入仍在。
+  // 若期间连接被回收，上面的 connectSidePanelPort 会重新建立长连接。
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    connectSidePanelPort();
+    activateInjection();
+  });
 
   // 自动模式下启动时自动刷新统计
   if (state.mode === 'auto') {

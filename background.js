@@ -91,3 +91,57 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     sendResponse({ success: true });
   }
 });
+
+// ============ 侧边栏生命周期 ============
+// 侧边栏打开时会与 background 建立一条长连接；关闭侧边栏时该连接断开。
+// 借此实现"关闭侧边栏即退出插件"：向所有聚水潭页面广播 SHUTDOWN，移除注入与监听。
+const ERP_URL_PATTERNS = [
+  'https://*.erp321.com/*',
+  'https://*.jushuitan.com/*',
+  'https://*.jushuitan.cn/*'
+];
+
+const sidePanelPorts = new Set();
+let _shutdownTimer = null;
+
+chrome.runtime.onConnect.addListener((port) => {
+  if (port.name !== 'sidepanel') return;
+
+  sidePanelPorts.add(port);
+  // 面板重新连接（如重连/回收后恢复）时取消待执行的退出
+  if (_shutdownTimer) {
+    clearTimeout(_shutdownTimer);
+    _shutdownTimer = null;
+  }
+
+  // 接收心跳消息：既重置 service worker 空闲计时器，也确保连接处于活跃状态
+  port.onMessage.addListener(() => {});
+
+  port.onDisconnect.addListener(() => {
+    sidePanelPorts.delete(port);
+    // 所有侧边栏实例都关闭后才退出插件；留出宽限期，避免短暂断连被误判为关闭
+    if (sidePanelPorts.size === 0) {
+      if (_shutdownTimer) clearTimeout(_shutdownTimer);
+      _shutdownTimer = setTimeout(() => {
+        _shutdownTimer = null;
+        if (sidePanelPorts.size === 0) {
+          shutdownInjectedScripts();
+        }
+      }, 1000);
+    }
+  });
+});
+
+// 向所有聚水潭标签页广播退出指令，让 content.js 停止任务并移除监听
+function shutdownInjectedScripts() {
+  chrome.tabs.query({ url: ERP_URL_PATTERNS }, (tabs) => {
+    if (chrome.runtime.lastError || !tabs) return;
+    tabs.forEach((tab) => {
+      if (tab.id === undefined) return;
+      chrome.tabs.sendMessage(tab.id, { action: 'SHUTDOWN' }, () => {
+        // 页面未注入 content.js 时会报错，忽略即可
+        void chrome.runtime.lastError;
+      });
+    });
+  });
+}

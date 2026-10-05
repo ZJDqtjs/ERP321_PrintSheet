@@ -2,12 +2,8 @@
 // 外层 IIFE 包裹：避免 chrome.scripting 重复注入时顶层 const 重声明报错
 (function () {
   if (window.__JUSHUITAN_AUTOMATION_LISTENING__) {
-    // 已经注入过了，只发送日志确认并提前返回，跳过后续初始化
-    chrome.runtime.sendMessage({
-      action: 'LOG',
-      message: 'content.js 已注入，跳过重复加载',
-      type: 'info'
-    }).catch(() => {});
+    // 已经注入过了，静默返回，跳过后续初始化。
+    // 注意：不能在重复注入时发送日志，否则每次向所有 frame 注入都会刷屏。
     return;
   }
   window.__JUSHUITAN_AUTOMATION_LISTENING__ = true;
@@ -1174,9 +1170,13 @@
 
   function destroy() {
     isRunning = false;
+    // 递增停止计数器，确保正在运行的流程尽快感知退出
+    _stopCounter++;
     if (chrome.runtime?.onMessage) {
       chrome.runtime.onMessage.removeListener(messageHandler);
     }
+    // 重置单例锁：侧边栏再次打开时可重新注入并激活监听
+    window.__JUSHUITAN_AUTOMATION_LISTENING__ = false;
   }
 
   // 打印单个商品编码
@@ -1397,6 +1397,11 @@
       } else if (message.action === 'STOP_AUTOMATION') {
         stopAutomation();
         sendResponse({ success: true });
+      } else if (message.action === 'SHUTDOWN') {
+        // 侧边栏关闭：停止任务并移除监听器，彻底退出插件
+        stopAutomation();
+        sendResponse({ success: true });
+        destroy();
       } else if (message.action === 'PING') {
         // 心跳检测
         sendResponse({ ok: true, isRunning: isRunning, onDingDanJianHuoPage: isOnDingDanJianHuoPage() });
